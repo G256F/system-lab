@@ -58,7 +58,7 @@ std::vector<Record> filterRecords(const std::vector<Record>& records, int thresh
             break;
         }
         filtered.push_back(*it);
-        ++it; // Move to the next element to avoid infinite loop
+        ++it; // 移到下一个元素，避免重复查找造成无限循环
     }
     return filtered;
 }
@@ -77,11 +77,11 @@ std::vector<int>TwoSum(const std::vector<int>& nums, int target)
             }
         }
     }
-    return result; // Return empty vector if no solution is found
+    return result; // 未找到解时返回空向量
 }
 std::vector<int>TwoSumHash(const std::vector<int>& nums, int target)
 {
-    std::unordered_map<int, int> numMap; // value -> index
+    std::unordered_map<int, int> numMap; // 数值到索引的映射
     for(size_t i = 0; i < nums.size(); ++i)
     {
         int complement = target - nums[i];
@@ -91,7 +91,7 @@ std::vector<int>TwoSumHash(const std::vector<int>& nums, int target)
         }
         numMap[nums[i]] = static_cast<int>(i);
     }
-    return {}; // Return empty vector if no solution is found
+    return {}; // 未找到解时返回空向量
 }
 
 int main()

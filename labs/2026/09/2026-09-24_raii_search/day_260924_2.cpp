@@ -4,6 +4,8 @@
 #include <ostream>
 #include <fstream>
 #include <string>
+#include <filesystem>
+#include <system_error>
 /*RAII周期学习*/
 bool SaveSample(const std::vector<double>& values, const std::string& filename);
 
@@ -36,8 +38,21 @@ class DataBatch
         std::vector <double> voltages;
 };
 
-int main()
+int main(int argc, char* argv[])
 {
+    // 默认输出到可重新生成的目录，也允许调用方指定输出位置
+    const std::filesystem::path outputDirectory = argc > 1
+        ? std::filesystem::path(argv[1])
+        : std::filesystem::path("generated/2026-09-24");
+    std::error_code directoryError;
+    std::filesystem::create_directories(outputDirectory, directoryError);
+    if (directoryError)
+    {
+        std::cerr << "无法创建输出目录: " << outputDirectory
+                  << "，原因: " << directoryError.message() << std::endl;
+        return 1;
+    }
+
     std::vector<std::vector<double>> voltages = {
         {},
         {3.72},
@@ -49,7 +64,8 @@ int main()
     for (const auto& v : voltages)
     {
         std::cout<<"开始调用"<<std::endl;
-        const bool success = SaveSample(v, "/home/jinxiao/systems-lab/test_file/260924/sample_" + std::to_string(i++) + ".txt");
+        const auto outputFile = outputDirectory / ("sample_" + std::to_string(i++) + ".txt");
+        const bool success = SaveSample(v, outputFile.string());
         std::cout<<"调用已结束，返回值为"<<success<<std::endl;
     }
     return 0;

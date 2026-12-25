@@ -1,5 +1,7 @@
 from statistics import mean
 import csv
+from pathlib import Path
+import sys
 
 def calculateStats(data):
     """
@@ -23,36 +25,24 @@ def calculateStats(data):
     return stats
 
 def main():
+    # 显式传入的路径相对于启动目录，默认路径相对于脚本自身
+    output_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / 'generated' / 'data.csv'
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     # 示例数据
     data = [1,5,0,3,4,2,6,7,8,9]
-    with open('../test_file/260928/data.csv', 'w', newline='') as csvfile:
+    with output_path.open('w', newline='') as csvfile:
         writer = csv.writer(csvfile)
         writer.writerow(['value'])
         writer.writerows([[value] for value in data])
     print(f"csv文件已创建，包含数据: {data}")
 
-    # 示例数据
-    # data = [-2,0,2]
-    # with open('../test_file/260930/data2.csv', 'w', newline='') as csvfile:
-    #     writer = csv.writer(csvfile)
-    #     writer.writerow(['value'])
-    #     writer.writerows([[value] for value in data])
-    # print(f"csv文件已创建，包含数据: {data}")
-
-    # data = [1,'12abc',3]
-    # with open('../test_file/260930/data1.csv', 'w', newline='') as csvfile:
-    #     writer = csv.writer(csvfile)
-    #     writer.writerow(['value'])
-    #     writer.writerows([[value] for value in data])
-    # print(f"csv文件已创建，包含数据: {data}")
-
-
-    with open('../test_file/260928/data.csv', 'r') as csvfile:
+    # 读取本次生成的文件进行统计，避免依赖旧目录
+    with output_path.open('r', newline='') as csvfile:
         reader = csv.DictReader(csvfile)
         target_nums = []
         for row in reader:
             target_nums.append(int(row['value']))
-            
+
         stats = calculateStats(target_nums)
         if stats is not None:
             print("统计结果：")
@@ -64,4 +54,3 @@ def main():
         print("-" * 30)
 if __name__ == "__main__":
     main()
-    

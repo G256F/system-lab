@@ -1,31 +1,27 @@
 cmake_minimum_required(VERSION 3.23)
 
-project(MyApp VERSION 1.0.0 LANGUAGES CXX)
+project(system_lab LANGUAGES CXX)
 
-
+# 各日期目录继承统一的标准 C++17 配置
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(MyApp)
-add_executable(day_260923 src/day_260923.cpp)
-add_executable(day_260924_1 src/day_260924_1.cpp)
-add_executable(day_260924_2 src/day_260924_2.cpp)
-add_executable(day_260924_3 src/day_260924_3.cpp)
-add_executable(day_260925 src/day_260925.cpp)
-add_executable(day_260928_1 src/day_260928_1.cpp)
-add_executable(day_260928_2 src/day_260928_2.cpp)
-add_executable(day_260928_3 src/day_260928_3.cpp)
-add_executable(day_260928_4 src/day_260928_4.cpp)
-add_executable(day_260929 src/day_260929.cpp)
-add_executable(day_260930 src/day_260930.cpp)
+# 可执行文件集中输出；多配置生成器会追加 Debug 或 Release 子目录
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
+# 保证含中文的源码在微软编译器下按 UTF-8 读取和输出
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
 
-target_sources(MyApp 
-	PRIVATE
-           src/main.cpp
-)
+# 未标日期的入门示例保留原目标 MyApp
+add_subdirectory(labs/undated_sum)
 
-
-target_include_directories(MyApp PUBLIC ${PROJECT_SOURCE_DIR}/include)
-
-
+# 显式列出已存在的日期实验，新任务完成建目录后再加入
+add_subdirectory(labs/2026/09/2026-09-23_statistics)
+add_subdirectory(labs/2026/09/2026-09-24_raii_search)
+add_subdirectory(labs/2026/09/2026-09-25_statistics)
+add_subdirectory(labs/2026/09/2026-09-28_move_semantics)
+add_subdirectory(labs/2026/09/2026-09-29_stl_algorithms)
+add_subdirectory(labs/2026/09/2026-09-30_csv_stats)

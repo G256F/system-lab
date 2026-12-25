@@ -4,11 +4,11 @@ import sys
 
 def generate_csv(path:str, count:int)->None:
     """
-    生成一个包含随机整数的CSV文件。
+    生成单列 CSV，第 i 条数据为 i % 10，i 从 0 开始。
 
     参数：
     path (str)：CSV文件的路径。
-    count (int)：要生成的随机整数的数量。
+    count (int)：要生成的数据记录数。
 
     返回：
     None
@@ -31,4 +31,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
