@@ -1,0 +1,3 @@
+# 保留样例原始换行，让两个平台都能复现旧练习的 CRLF 解析场景
+labs/2026/09/2026-09-30_csv_stats/fixtures/*.csv -text whitespace=cr-at-eol
+projects/stream_stats/fixtures/*.csv -text whitespace=cr-at-eol

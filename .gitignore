@@ -1,13 +1,14 @@
 # 构建产物与本机配置
-/build/
-/build-*/
-/cmake-build-*/
-/CMakeUserPresets.json
-/.vs/
+build/
+build-*/
+cmake-build-*/
+CMakeUserPresets.json
+.vs/
 
 # 可以重新生成的实验输出，固定样例与选定的报告结果仍可提交
 generated/
 
-# Python 缓存
+# Python 虚拟环境和缓存
+.venv/
 __pycache__/
 *.py[cod]

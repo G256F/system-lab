@@ -1,54 +1,58 @@
-# 日期实验与 Git 使用指南
+# 仓库使用指南
 
-## 日期规则
+## 按项目写代码，按周次记进度
 
-目录使用 `labs/年/月/YYYY-MM-DD_主题/`。日期表示学习计划中的任务日期；补做或修复沿用该任务目录，在 README 和 Git 中记录实际时间。跨日推进同一个任务时继续使用原目录；有新的实验目标或需要独立比较的优化版本时，再建立新日期目录并链接基线。
+整个 `system-lab` 共用一份 Git 历史。第 1 至 5 周在 [projects/stream_stats](../projects/stream_stats/README.md) 里持续修改程序。每天从上次提交接着做，保留原有的 [9 月 30 日练习](../labs/2026/09/2026-09-30_csv_stats/README.md) 供对照。
 
-每个日期目录按需包含源码、Python 脚本、`fixtures/`、`CMakeLists.txt` 和 README。一个小程序可以保持单文件；无需每个目录都建立空的 `include/`、`src/`、`tests/`。出现真实复用需求再提取库。
+| 要做的事 | 从仓库根目录看，放在哪里 |
+| --- | --- |
+| 连续多周的项目 | `projects/<项目名>/` |
+| 独立验证一个问题 | [experiments/](../experiments/README.md) |
+| 练习数据结构与算法 | [algorithms/](../algorithms/README.md) |
+| 复习原来的程序和调试记录 | `labs/年/月/日期_主题/` 和 `labs/undated_sum/` |
+| 查阅历史环境 | [docs/environment/](environment/) |
+| 记当天的结果、疑问和下一步 | [docs/learning_log/](learning_log/README.md) |
+| 写阶段总结和复现说明 | [docs/reports/](reports/README.md) |
 
-## 新增一天
+手册里的 `src/`、`include/`、`fixtures/`、`tools/` 和 `docs/benchmark.md` 都相对于当前项目。比如打开仓库里的 `projects/stream_stats/docs/benchmark.md` 就能找到统计项目的测量表。
 
-1. 创建当天的日期与主题目录，编写源码和复现说明。
-2. 在当天 `CMakeLists.txt` 中显式定义目标。新目标名建议为 `day_YYMMDD_主题`，同日多个程序可加功能后缀；已有目标名保留。
-3. 在顶层 `CMakeLists.txt` 中添加该目录的 `add_subdirectory(...)`。
-4. 在根 README 的日期索引中增加链接和目标名。
-5. 构建并执行有意义的正常与边界验证，将预期和实际结果分别记录。
+## 一次日课怎样提交
 
-示例构建配置：
+`W01D01` 表示第 1 周周一，`W02D05` 表示第 2 周周五。周次跟随学习进度。周一的工作分两天完成，也可以沿用同一个编号。
 
-```cmake
-# 当天程序独立构建，避免把多个入口编进同一个目标
-add_executable(day_261013_bounded_queue main.cpp)
-
-# 到线程练习时，再声明实际需要的线程依赖
-find_package(Threads REQUIRED)
-target_link_libraries(day_261013_bounded_queue PRIVATE Threads::Threads)
-```
-
-CUDA 实验到学习对应内容时再添加构建开关与 CUDA 语言配置，使纯 C++ 练习能够在没有 CUDA 工具链的机器上继续构建。
-
-## README 记录什么
-
-记录任务日期、实际完成或补做日期、目标、源码与数据入口、构建运行命令、实际验证结果、遗留问题。性能实验另记录环境、输入规模、参考结果、预热次数、重复次数、计时边界和原始结果文件。构建通过不等于学习目标已经掌握。
-
-## Git 工作方式
-
-整个项目共用根目录的 `.git` 和原有 GitHub 远程地址。日常练习可以在 `main` 上进行；较大的整理可使用独立分支。无需每天创建仓库或分支。
-
-先检查变更，再暂存本次相关路径；顶层 CMake 和索引有变更时一起暂存。完成一个有意义的小步骤即可提交，不强制一天一次。目录迁移和功能修改尽量分开提交。
-
-提交信息示例：
-
-```text
-整理：按日期归档已有练习并更新构建路径
-练习(2026-10-13)：实现有界队列
-修复(2026-10-13)：处理关闭后的消费者退出
-```
-
-查看单个文件移动前后的历史：
+下面以完成第一天拆分为例，在仓库根目录执行。先看改动，只暂存实际完成的文件。有额外日志时单独加入对应文件。
 
 ```bash
+git status --short
+git diff
+git add -- projects/stream_stats/CMakeLists.txt projects/stream_stats/src/main.cpp projects/stream_stats/include/stats.hpp projects/stream_stats/src/stats.cpp projects/stream_stats/README.md
+git diff --cached
+git commit -m "W01D01 拆分 CSV 统计程序并建立 CMake 库"
+git push origin main
+```
+
+提交前先按项目 README 运行样例，确认结果符合当日要求。阶段验收通过后可以用 `stage-01-complete` 这样的标签标记对应提交。源码保留一份，旧版本从 Git 中查找。
+
+## 在 Windows 与 Ubuntu 之间切换
+
+先在原机器提交并推送。到另一台机器后进入实际克隆目录，用下面两条命令确认所在分支和远端。目录名可以不同。
+
+```bash
+git status --short --branch
+git remote -v
+```
+
+确认当前为 `main`、工作区干净、`origin` 指向 `G256F/system-lab` 后执行 `git pull --ff-only origin main`。如果 Git 报分支已经分叉，先检查两边的提交。每台机器分别构建，`build/`、`build-perf/` 与 `generated/` 都留在本机。
+
+## 找回以前的代码
+
+```bash
+git log --oneline -- projects/stream_stats
 git log --follow -- labs/2026/09/2026-09-30_csv_stats/main.cpp
 ```
 
-Git 根据内容识别重命名，移动文件不会删除已有提交记录。每次提交前使用 `git status`、`git diff` 和 `git diff --cached` 检查本次内容。构建产物和可重新生成的大量输出不提交，小型固定样例与用于报告的选定结果可以提交。
+第一条查看现在的项目，第二条追溯旧练习移动前的历史。其他旧文件可查 [迁移对照表](layout_migration.md)。
+
+## 添加新项目
+
+学到相应周次时再创建目录。在项目自己的 README 中写明构建、运行和验证命令。可独立编译的 C++ 项目需要加入全仓库构建时，在根 `CMakeLists.txt` 里加对应的 `add_subdirectory(...)`。CUDA 实验单独配置，确保没有 CUDA 的机器仍能构建 C++ 练习。推理阶段把上游 `llama.cpp` 源码放在仓库外，项目内只保留复现所需的版本号、脚本、补丁和测量结果。

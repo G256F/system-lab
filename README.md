@@ -1,8 +1,24 @@
 # system-lab
 
-面向 AI Infra 学习的 C++、Python 与后续 CPU/CUDA 实验仓库。按 **任务日期＋主题** 归档，每个日期目录集中保存源码、脚本、小型样例、构建配置和复现说明。
+从 C++ 单线程 CSV 统计开始，逐步练习并发、网络、性能分析与推理系统。连续几周的工作在同一个项目里迭代，原有练习按日期归档。
 
-## 学习索引
+## 今天从哪里开始
+
+**第 1 至 5 周** 打开 [projects/stream_stats](projects/stream_stats/README.md)。第 1 天在仓库根目录执行 `cd projects/stream_stats`，先用两份样例运行 [原版单文件程序](projects/stream_stats/src/main.cpp)，再按手册拆分文件。以后的日课继续用这个目录。
+
+| 周次 | 存放位置 | 学习内容 |
+| --- | --- | --- |
+| 1–5 | [projects/stream_stats/](projects/stream_stats/) | 逐行统计、测试、有界队列、并发与性能测量 |
+| 6 | `experiments/cpu_cache/` | 矩阵遍历与 CPU 缓存 |
+| 7–8 | `projects/network_service/` | TCP 客户端与统计服务 |
+| 9 | `experiments/cuda_basics/` | CUDA 入门 |
+| 10–11 | `experiments/cuda_kernels/` | 矩阵转置与归约 |
+| 12–13 | `experiments/pytorch_basics/` | 注意力与 KV 缓存 |
+| 14–17 | `projects/inference_system/` | 推理测量、优化与复现 |
+
+第 6 周起的目录在对应任务开始时创建。独立实验看 [experiments](experiments/README.md)，算法练习看 [algorithms](algorithms/README.md)。[学习日志](docs/learning_log/README.md) 记当天遇到的问题和验证结果，[阶段报告](docs/reports/README.md) 汇总可以复现的结论。提交和跨机器同步见 [仓库指南](docs/repository_guide.md)。
+
+## 历史练习索引
 
 | 任务日期 | 主题与说明 | 构建目标 |
 | --- | --- | --- |
@@ -14,74 +30,47 @@
 | 2026-09-30 | [Python 生成 CSV 与 C++ 读取统计](labs/2026/09/2026-09-30_csv_stats/README.md) | `day_260930` |
 | 未标日期 | [向量求和入门示例](labs/undated_sum/README.md) | `MyApp` |
 
-目录日期沿用原任务日期，实际补做、修复时间由 Git 提交记录。迁移保留全部 12 个旧构建目标。代码归档、构建通过与学习任务完成分别记录；既有功能验证状态见各日期说明。
+保留 12 个旧构建目标和各次练习的说明、样例及调试记录。原有路径见 [迁移对照](docs/layout_migration.md)。
 
-## 目录与构建职责
+## 从仓库根目录构建全部程序
 
-```text
-system-lab/
-├── CMakeLists.txt                # 项目、语言标准、输出位置与日期入口
-├── README.md                     # 日期索引与统一构建说明
-├── labs/
-│   ├── 2026/09/
-│   │   ├── 2026-09-23_statistics/
-│   │   ├── 2026-09-24_raii_search/
-│   │   ├── 2026-09-25_statistics/
-│   │   ├── 2026-09-28_move_semantics/
-│   │   ├── 2026-09-29_stl_algorithms/
-│   │   └── 2026-09-30_csv_stats/
-│   └── undated_sum/
-├── docs/
-│   ├── repository_guide.md       # 新增日期实验与 Git 使用方式
-│   ├── layout_migration.md       # 旧路径对照与本次验证记录
-│   └── environment/
-│       └── original_env_info.txt # 原仓库环境快照
-└── build/                       # 本机构建目录，不提交
-```
-
-每个日期目录的 `CMakeLists.txt` 定义自己的可执行目标；年份、月份目录只负责分类。未来线程队列、CPU GEMM、CUDA 实验仍按日期加入，尚未开始的任务不提前建立空目录。
-
-## 环境要求
+以下命令用于一起编译历史练习和当前项目。只做日课时，使用 [项目自己的构建命令](projects/stream_stats/README.md)，两种方式的输出目录不同。
 
 - CMake 3.23 或以上、支持 C++17 的编译器。
 - Python 3；已有 Python 练习只使用标准库。
 - 下列命令均从仓库根目录执行。
 - `docs/environment/original_env_info.txt` 是原仓库保留的环境信息，不代表当前运行机器；做性能实验时另行记录实际设备与软件版本。
 
-## Ubuntu / Bash
+### Ubuntu / Bash
 
 ```bash
 cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug
 cmake --build build/debug --parallel
 ```
 
-只构建某一天的目标：
+只复现 9 月 30 日的程序时可以指定目标。
 
 ```bash
 cmake --build build/debug --target day_260930
 ./build/debug/bin/day_260930 labs/2026/09/2026-09-30_csv_stats/fixtures/data.csv
 ```
 
-## Windows / PowerShell
+### Windows / PowerShell
 
-已安装 Visual Studio 2022 的 C++ 构建工具时：
+以下命令使用 Visual Studio 2022 的 C++ 构建工具。
 
 ```powershell
 cmake -S . -B build/debug -G "Visual Studio 17 2022" -A x64
-cmake --build build/debug --config Debug --parallel
+cmake --build build/debug --config Debug
 ./build/debug/bin/Debug/day_260930.exe labs/2026/09/2026-09-30_csv_stats/fixtures/data.csv
 $LASTEXITCODE
 ```
 
-Visual Studio 使用多配置构建，`Debug` 或 `Release` 在构建时选择；Ubuntu 常用的单配置生成器通过配置时的 `CMAKE_BUILD_TYPE` 选择。切换生成器或机器时使用新的构建目录。
+Visual Studio 在构建时选择 `Debug` 或 `Release`。Ubuntu 常用的单配置生成器通过配置时的 `CMAKE_BUILD_TYPE` 选择。切换生成器或机器时使用新的构建目录。
 
 ## 数据与结果
 
 - `fixtures/` 保存小型固定输入和历史样例，提交到 Git。
 - `generated/` 保存可重新生成的输出，由 `.gitignore` 忽略。
-- CSV 生成器会覆盖指定文件；日常建议输出到 `generated/`，仅在明确更新样例时写入 `fixtures/`。
-- 后续性能报告应保留选定的原始结果、输入规模、正确性检查、设备、编译选项和计时边界；不要一概忽略所有 CSV。
-
-## 回溯与扩展
-
-查看 [仓库组织与 Git 指南](docs/repository_guide.md)，以及 [本次目录迁移对照](docs/layout_migration.md)。整个仓库只保留根目录的一份 `.git`，日期目录不单独初始化仓库。
+- CSV 生成器会覆盖指定文件。日常输出到 `generated/`，避免改写固定样例。
+- 项目实测数据写进 [测量记录](projects/stream_stats/docs/benchmark.md)，保留输入规模、正确性检查、设备、编译选项和计时边界。
